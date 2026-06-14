@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.omegat.plugins'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'org.omegat:omegat:6.0.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
+
+    testImplementation 'org.omegat:omegat:6.0.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveBaseName = 'gemma-omegat-plugin'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+
+    manifest {
+        attributes(
+            'Plugin-Name': 'Gemma Translator for OmegaT',
+            'Plugin-Version': project.version,
+            'Plugin-Author': 'Xia Zixin',
+            'Plugin-Description': 'Adds Gemma as a machine translation provider in OmegaT.',
+            'Plugin-Category': 'machinetranslator',
+            'Plugin-Link': 'https://github.com/xiazixin/deepseek-omegat-plugin',
+            'OmegaT-Plugins': 'org.omegat.machinetranslators.gemma.GemmaPlugin',
+            'Implementation-Title': 'Gemma OmegaT Plugin',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+test {
+    useJUnit()
+}
